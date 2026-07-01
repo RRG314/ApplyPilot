@@ -190,9 +190,52 @@ export function isVisible(element: HTMLElement) {
 
 function getSelector(element: HTMLElement, index: number) {
   if (element.id) return `#${cssEscape(element.id)}`;
+
+  const testId = element.getAttribute("data-testid");
+  if (testId) {
+    return `${element.tagName.toLowerCase()}[data-testid="${cssEscape(testId)}"]`;
+  }
+
   const name = element.getAttribute("name");
   if (name) return `${element.tagName.toLowerCase()}[name="${cssEscape(name)}"]`;
-  return `${element.tagName.toLowerCase()}:nth-of-type(${index + 1})`;
+
+  return buildDomPath(element, index);
+}
+
+function buildDomPath(element: HTMLElement, index: number) {
+  const parts: string[] = [];
+  let current: HTMLElement | null = element;
+
+  while (current && current.nodeType === 1 && current.tagName.toLowerCase() !== "html") {
+    if (current.id) {
+      parts.unshift(`#${cssEscape(current.id)}`);
+      return parts.join(" > ");
+    }
+
+    const tag = current.tagName.toLowerCase();
+    const testId = current.getAttribute("data-testid");
+    if (testId) {
+      parts.unshift(`${tag}[data-testid="${cssEscape(testId)}"]`);
+      return parts.join(" > ");
+    }
+
+    const name = current.getAttribute("name");
+    if (name && current === element) {
+      parts.unshift(`${tag}[name="${cssEscape(name)}"]`);
+      return parts.join(" > ");
+    }
+
+    const currentTagName = current.tagName;
+    const parent: HTMLElement | null = current.parentElement;
+    const siblings = parent
+      ? Array.from(parent.children).filter((child): child is HTMLElement => child instanceof HTMLElement && child.tagName === currentTagName)
+      : [];
+    const siblingIndex = siblings.indexOf(current);
+    parts.unshift(`${tag}:nth-of-type(${Math.max(1, siblingIndex + 1)})`);
+    current = parent;
+  }
+
+  return parts.length ? parts.join(" > ") : `${element.tagName.toLowerCase()}:nth-of-type(${index + 1})`;
 }
 
 function stableFieldId(element: HTMLElement, index: number) {

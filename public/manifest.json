@@ -24,6 +24,7 @@
     "type": "module"
   },
   "minimum_chrome_version": "116",
+  "host_permissions": ["http://*/*", "https://*/*"],
   "permissions": ["storage", "activeTab", "scripting"],
   "offline_enabled": true
 }

@@ -101,7 +101,7 @@ async function extractTextFromResumeFile(file: File, extension: string) {
 
 async function extractPdfText(file: File) {
   const pdfjs = await import("pdfjs-dist/legacy/webpack.mjs");
-  const data = new Uint8Array(await file.arrayBuffer());
+  const data = new Uint8Array(await readFileArrayBuffer(file));
   const pdf = await pdfjs.getDocument({
     data,
     isEvalSupported: false,
@@ -147,7 +147,7 @@ function pdfItemsToLines(items: Array<{ str?: string; transform?: number[] }>) {
 async function extractDocxText(file: File) {
   const mammothModule = await import("mammoth/mammoth.browser");
   const mammoth = "default" in mammothModule ? mammothModule.default : mammothModule;
-  const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  const result = await mammoth.extractRawText({ arrayBuffer: await readFileArrayBuffer(file) });
   return result.value;
 }
 
@@ -182,6 +182,41 @@ async function readFileText(file: File) {
     return new TextDecoder().decode(await file.arrayBuffer());
   }
   return new Response(file).text();
+}
+
+async function readFileArrayBuffer(file: File) {
+  if (typeof file.arrayBuffer === "function") {
+    return file.arrayBuffer();
+  }
+
+  if (typeof Response !== "undefined") {
+    return new Response(file).arrayBuffer();
+  }
+
+  if (typeof file.stream === "function") {
+    const reader = file.stream().getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        total += value.byteLength;
+      }
+    }
+
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return merged.buffer;
+  }
+
+  throw new Error("This environment could not read the uploaded file buffer.");
 }
 
 function htmlToText(html: string) {

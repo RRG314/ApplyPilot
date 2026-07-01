@@ -10,7 +10,9 @@
     "store:screenshots": "npm run build && node ./scripts/capture-store-screenshots.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\"",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:runtime": "npm run build && node ./scripts/extension-runtime-smoke.mjs",
+    "test:resume-fixture": "vitest run tests/resume-real-file.integration.test.ts"
   },
   "dependencies": {
     "mammoth": "^1.12.0",

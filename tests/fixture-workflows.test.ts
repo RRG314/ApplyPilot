@@ -70,4 +70,47 @@ describe("fixture workflows", () => {
     expect(result?.ok).toBe(true);
     expect((document.querySelector("#preferred-name") as HTMLInputElement | null)?.value).toBe("Maya Chen");
   });
+
+  it("re-finds unnamed repeated inputs by a stable DOM path instead of a loose nth selector", () => {
+    document.body.innerHTML = `
+      <form>
+        <div><input type="text" /></div>
+        <section>
+          <div><input type="text" /></div>
+          <div><input type="text" /></div>
+        </section>
+      </form>
+    `;
+
+    const fields = scanDocument(document);
+    const target = fields[2];
+    if (!target) {
+      throw new Error("Expected a third scanned field.");
+    }
+
+    const [result] = fillApprovedFields(
+      fields,
+      [
+        {
+          fieldId: target.id,
+          fieldLabel: "Unnamed field",
+          fieldKind: target.kind,
+          profilePath: "fullName",
+          suggestedValue: "Maya Chen",
+          confidence: 0.95,
+          reason: "test mapping",
+          risk: "low",
+          requiresExplicitApproval: false,
+          approved: true
+        }
+      ],
+      document
+    );
+
+    const inputs = Array.from(document.querySelectorAll("input")) as HTMLInputElement[];
+    expect(result?.ok).toBe(true);
+    expect(inputs[0]?.value).toBe("");
+    expect(inputs[1]?.value).toBe("");
+    expect(inputs[2]?.value).toBe("Maya Chen");
+  });
 });

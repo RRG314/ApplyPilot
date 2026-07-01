@@ -46,6 +46,7 @@ It keeps profile data local, scans job application pages, proposes deterministic
 - Common multilingual label matching for English, Spanish, French, German, and Portuguese
 - Stub detection for Workday, iCIMS, Taleo, Ashby, SmartRecruiters, JazzHR, Teamtailor, and Recruitee
 - Fixture-backed tests for scanning, mapping, correction override, and fill behavior
+- Browser-runtime smoke coverage that loads the built extension and verifies real scan/fill behavior on fixture pages
 
 ## Safety boundaries
 
@@ -91,6 +92,18 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+```
+
+Additional verification:
+
+```bash
+npm run test:runtime
+```
+
+Optional real-file resume verification:
+
+```bash
+APPLYPILOT_RESUME_FIXTURE="/absolute/path/to/resume.pdf" npm run test:resume-fixture
 ```
 
 ## Load unpacked in Chrome

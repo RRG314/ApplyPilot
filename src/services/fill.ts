@@ -122,7 +122,12 @@ function fillChoiceInput(element: HTMLInputElement, value: string): FillAttempt 
 }
 
 function fillTextLike(element: HTMLInputElement | HTMLTextAreaElement, value: string): FillAttempt {
-  const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value");
+  element.focus();
+  element.click();
+
+  const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value")
+    ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")
+    ?? Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
   descriptor?.set?.call(element, value);
   if (element.value !== value) {
     element.focus();
@@ -142,7 +147,12 @@ function fillTextLike(element: HTMLInputElement | HTMLTextAreaElement, value: st
 }
 
 function dispatchInputEvents(element: HTMLElement) {
-  element.dispatchEvent(new Event("input", { bubbles: true }));
+  const InputEventCtor = globalThis.InputEvent;
+  if (InputEventCtor) {
+    element.dispatchEvent(new InputEventCtor("input", { bubbles: true, inputType: "insertText", data: "" }));
+  } else {
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   element.dispatchEvent(new Event("change", { bubbles: true }));
   element.dispatchEvent(new Event("blur", { bubbles: true }));
   element.blur();
