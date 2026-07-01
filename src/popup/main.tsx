@@ -28,6 +28,13 @@ function PopupApp() {
   }, [matches]);
 
   const host = scan ? new URL(scan.url).hostname : undefined;
+  const nextAction = !scan
+    ? "Scan the current application page to see what fields ApplyPilot can safely map."
+    : matches.length === 0
+      ? "No matches yet. Re-scan after the next section loads or use the manual copy fallback."
+      : grouped.approved === 0
+        ? "Approve the fields you want to use on this page, then fill only those reviewed values."
+        : "Fill approved fields, then continue manually for any blocked, custom, or upload-only controls.";
 
   async function scanPage() {
     setBusy(true);
@@ -206,6 +213,12 @@ function PopupApp() {
         <div className="message-card">
           <p>{message}</p>
         </div>
+
+        <div className="status-card">
+          <span className="status-label">Next best action</span>
+          <strong>{scan ? "Review-first workflow" : "Start with scan"}</strong>
+          <span className="muted">{nextAction}</span>
+        </div>
       </section>
 
       {matches.length ? (
@@ -300,6 +313,18 @@ function PopupApp() {
             <div className="section-actions">
               <button className="secondary" onClick={() => void copyText(manualFallback, "Copied a ready-to-paste profile summary.")}>Copy profile</button>
               <button className="secondary" onClick={() => void copyText(approvedFallback || manualFallback, "Copied the current approved values for manual paste.")}>Copy approved</button>
+            </div>
+          </div>
+          <div className="workflow-grid">
+            <div className="status-card">
+              <span className="status-label">If scan works</span>
+              <strong>Approve, fill, review</strong>
+              <span className="muted">Use the suggested matches above, fill only approved fields, and keep control of each application step.</span>
+            </div>
+            <div className="status-card">
+              <span className="status-label">If scan is blocked</span>
+              <strong>Copy and paste from here</strong>
+              <span className="muted">Use the profile summary or approved values as a ready-to-paste fallback when the site prevents automation.</span>
             </div>
           </div>
           <div className="match-card">

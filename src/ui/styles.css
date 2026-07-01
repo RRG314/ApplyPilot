@@ -221,6 +221,7 @@ h2 {
 
 .stat-grid,
 .status-grid,
+.workflow-grid,
 .overview-grid,
 .toggle-grid,
 .form-grid {
@@ -233,6 +234,7 @@ h2 {
 }
 
 .status-grid,
+.workflow-grid,
 .overview-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -448,6 +450,7 @@ h2 {
   .form-grid,
   .toggle-grid,
   .status-grid,
+  .workflow-grid,
   .overview-grid,
   .two {
     grid-template-columns: 1fr;
