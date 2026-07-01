@@ -1,4 +1,4 @@
-node_modules
-dist
-releases
+node_modules/
+dist/
 .DS_Store
+releases/applypilot-chrome-extension.zip

@@ -1,5 +1,7 @@
 export function normalizeText(value: string | undefined) {
   return (value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[*:()[\]{}]/g, " ")
     .replace(/[_-]/g, " ")

@@ -6,12 +6,13 @@ import { upsertCorrection } from "@/services/corrections";
 import { loadCorrections, loadProfile, loadSettings, saveCorrections } from "@/services/storage";
 import { getProfileValue, profilePathLabels, profilePathOptions } from "@/shared/profile-paths";
 import { normalizeText } from "@/shared/strings";
-import type { CandidateProfile, FieldMapping, FillResult, ScanResult, UserSettings } from "@/shared/types";
+import type { CandidateProfile, FieldMapping, FillResult, ScanResult, ScanSessionMeta, UserSettings } from "@/shared/types";
 
 function PopupApp() {
   const [scan, setScan] = useState<ScanResult>();
   const [profile, setProfile] = useState<CandidateProfile>();
   const [settings, setSettings] = useState<UserSettings>();
+  const [session, setSession] = useState<ScanSessionMeta>();
   const [matches, setMatches] = useState<FieldMapping[]>([]);
   const [results, setResults] = useState<FillResult[]>([]);
   const [message, setMessage] = useState("Open a job application page and scan it. ApplyPilot only fills after your review.");
@@ -42,10 +43,19 @@ function PopupApp() {
       setScan(nextScan);
       setProfile(loadedProfile);
       setSettings(loadedSettings);
+      setSession((response.session as ScanSessionMeta | undefined) ?? undefined);
       setMatches(nextMatches);
-      setMessage(`Detected ${nextScan.fields.length} fillable fields on ${nextScan.adapterName}. Review before filling.`);
+      setMessage(`Detected ${nextScan.fields.length} fillable fields on ${nextScan.adapterName}. Review before filling${response.session?.scanCount > 1 ? ` this step ${response.session.scanCount}` : ""}.`);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Scan failed.");
+      const loadedProfile = await loadProfile().catch(() => undefined);
+      const loadedSettings = await loadSettings().catch(() => undefined);
+      if (loadedProfile) {
+        setProfile(loadedProfile);
+      }
+      if (loadedSettings) {
+        setSettings(loadedSettings);
+      }
+      setMessage(error instanceof Error ? error.message : "Scan failed. Use the manual fallback panel if this page blocks scanning.");
     } finally {
       setBusy(false);
     }
@@ -57,7 +67,13 @@ function PopupApp() {
       const response = await chrome.runtime.sendMessage({ type: "FILL_ACTIVE_TAB", request: { matches } });
       if (!response?.ok) throw new Error(response?.error ?? "Could not fill fields.");
       setResults(response.results as FillResult[]);
-      setMessage("Approved fields were filled. ApplyPilot never submits the application.");
+      setSession((response.session as ScanSessionMeta | undefined) ?? session);
+      const failed = (response.results as FillResult[]).filter((result) => !result.ok).length;
+      setMessage(
+        failed
+          ? `Filled what the page accepted. ${failed} field${failed === 1 ? "" : "s"} still need manual review or paste fallback.`
+          : "Approved fields were filled. ApplyPilot never submits the application."
+      );
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Fill failed.");
     } finally {
@@ -105,6 +121,47 @@ function PopupApp() {
     chrome.runtime.openOptionsPage();
   }
 
+  async function copyText(value: string, confirmation: string) {
+    await navigator.clipboard.writeText(value);
+    setMessage(confirmation);
+  }
+
+  const manualFallback = useMemo(() => {
+    if (!profile) {
+      return "";
+    }
+
+    const lines = [
+      profile.fullName || [profile.firstName, profile.middleName, profile.lastName].filter(Boolean).join(" "),
+      profile.email ? `Email: ${profile.email}` : "",
+      profile.phone ? `Phone: ${profile.phone}` : "",
+      profile.links.linkedin ? `LinkedIn: ${profile.links.linkedin}` : "",
+      profile.links.github ? `GitHub: ${profile.links.github}` : "",
+      profile.links.portfolio ? `Portfolio: ${profile.links.portfolio}` : "",
+      profile.links.website ? `Website: ${profile.links.website}` : "",
+      profile.preferences.workAuthorization ? `Work authorization: ${profile.preferences.workAuthorization}` : "",
+      profile.preferences.sponsorshipRequirement ? `Sponsorship: ${profile.preferences.sponsorshipRequirement}` : "",
+      profile.preferences.availabilityDate ? `Availability date: ${profile.preferences.availabilityDate}` : "",
+      profile.preferences.remotePreference ? `Remote preference: ${profile.preferences.remotePreference}` : "",
+      profile.skills.length ? `Skills: ${profile.skills.join(", ")}` : "",
+      profile.workExperience.length
+        ? `Recent experience: ${profile.workExperience.slice(0, 3).map((item) => [item.title, item.company].filter(Boolean).join(" at ")).join(" | ")}`
+        : "",
+      profile.projects.length
+        ? `Projects: ${profile.projects.slice(0, 3).map((item) => [item.name, item.url].filter(Boolean).join(" — ")).join(" | ")}`
+        : ""
+    ].filter(Boolean);
+
+    return lines.join("\n");
+  }, [profile]);
+
+  const approvedFallback = useMemo(() => {
+    return matches
+      .filter((match) => match.approved && match.suggestedValue)
+      .map((match) => `${match.fieldLabel}: ${match.suggestedValue}`)
+      .join("\n");
+  }, [matches]);
+
   return (
     <main className="popup-shell">
       <header className="hero-panel">
@@ -118,6 +175,7 @@ function PopupApp() {
         <p className="hero-copy">
           Local-first autofill for candidates. Sensitive demographic, legal, salary, reference, and file fields stay off by default.
         </p>
+        <p className="muted">Supports English plus common form labels in Spanish, French, German, and Portuguese.</p>
         <div className="hero-actions">
           <button onClick={scanPage} disabled={busy}>Scan page</button>
           <button className="secondary" onClick={openOptions}>Profile settings</button>
@@ -136,6 +194,14 @@ function PopupApp() {
           <StatusCard label="Site status" value={scan ? "Ready to review" : "Waiting for a scan"} detail={host ?? "Open a job application page first."} />
           <StatusCard label="Detected platform" value={scan?.adapterName ?? "Not scanned"} detail={scan ? scan.url : "Active tab details appear after scan."} />
         </div>
+
+        {session ? (
+          <div className="status-card">
+            <span className="status-label">Application flow</span>
+            <strong>{session.scanCount > 1 ? `Section ${session.scanCount}` : "First section"}</strong>
+            <span className="muted break-all">ApplyPilot remembers this host across multi-step scans during the current browser session.</span>
+          </div>
+        ) : null}
 
         <div className="message-card">
           <p>{message}</p>
@@ -220,6 +286,24 @@ function PopupApp() {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+      ) : null}
+
+      {profile ? (
+        <section className="panel stack">
+          <div className="section-row">
+            <div>
+              <h2>Manual fallback</h2>
+              <p className="muted">When a site blocks scanning or rejects autofill, copy ready-to-paste profile data from here.</p>
+            </div>
+            <div className="section-actions">
+              <button className="secondary" onClick={() => void copyText(manualFallback, "Copied a ready-to-paste profile summary.")}>Copy profile</button>
+              <button className="secondary" onClick={() => void copyText(approvedFallback || manualFallback, "Copied the current approved values for manual paste.")}>Copy approved</button>
+            </div>
+          </div>
+          <div className="match-card">
+            <pre style={{ whiteSpace: "pre-wrap", margin: 0, fontFamily: "inherit", fontSize: "12px", lineHeight: 1.6 }}>{manualFallback || "Add profile information in Settings so ApplyPilot has something to copy and map."}</pre>
           </div>
         </section>
       ) : null}

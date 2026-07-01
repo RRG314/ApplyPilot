@@ -54,18 +54,36 @@ const skillHints = [
 const sectionHeaders = [
   "professional summary",
   "summary",
+  "perfil",
+  "perfil profesional",
+  "resume professionnel",
   "experience",
   "work experience",
   "professional experience",
   "employment history",
+  "experiencia",
+  "experiencia laboral",
+  "experience professionnelle",
+  "berufserfahrung",
   "skills",
   "technical skills",
   "core competencies",
+  "habilidades",
+  "competencias",
+  "competences",
+  "kenntnisse",
   "education",
+  "educacion",
+  "formation",
+  "ausbildung",
   "certifications",
   "licenses",
+  "certificaciones",
+  "licences",
   "projects",
   "portfolio",
+  "proyectos",
+  "projets",
   "references"
 ];
 const sectionHeaderKeys = sectionHeaders.map(canonicalHeader);
@@ -194,7 +212,11 @@ function isSectionHeader(line: string) {
 }
 
 function canonicalHeader(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function uniqueLine(line: string, index: number, lines: string[]) {

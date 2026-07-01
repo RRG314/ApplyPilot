@@ -100,11 +100,10 @@ async function extractTextFromResumeFile(file: File, extension: string) {
 }
 
 async function extractPdfText(file: File) {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const pdfjs = await import("pdfjs-dist/legacy/webpack.mjs");
   const data = new Uint8Array(await file.arrayBuffer());
   const pdf = await pdfjs.getDocument({
     data,
-    disableWorker: true,
     isEvalSupported: false,
     useWorkerFetch: false
   }).promise;

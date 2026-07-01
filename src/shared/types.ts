@@ -164,6 +164,13 @@ export interface ScanResult {
   url: string;
 }
 
+export interface ScanSessionMeta {
+  host: string;
+  scanCount: number;
+  lastUrl: string;
+  lastScanAt: string;
+}
+
 export interface LocalCorrection {
   host: string;
   normalizedLabel: string;

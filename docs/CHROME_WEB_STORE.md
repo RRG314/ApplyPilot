@@ -10,6 +10,20 @@ Output:
 
 - `releases/applypilot-chrome-extension.zip`
 
+You can also generate a starter screenshot set with:
+
+```bash
+npm run store:screenshots
+```
+
+Output:
+
+- `releases/screenshots/01-options-overview.png`
+- `releases/screenshots/02-options-resume-import.png`
+- `releases/screenshots/03-popup-manual-fallback.png`
+- `releases/screenshots/04-basic-form-before-fill.png`
+- `releases/screenshots/05-basic-form-after-fill.png`
+
 ## Before submitting
 
 Make sure you have:
@@ -20,6 +34,8 @@ Make sure you have:
   - popup review screen
   - options/profile editor
   - a real fixture or application-page scan result
+- support contact email
+- legal URLs that cover both the extension and the ProfOS site
 - a privacy policy URL or uploaded policy text
 - support contact email
 
@@ -60,6 +76,7 @@ Suggested first upload set:
 2. Options page showing structured profile editing
 3. Fixture/application page before fill
 4. Fixture/application page after approved fill
+5. Resume import view
 
 ## Publishing reality
 

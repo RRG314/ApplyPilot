@@ -76,3 +76,7 @@ Users can:
 ApplyPilot relies on the security of the local Chrome profile and device.
 
 It is private-first, but it is not an encrypted secrets vault. Users handling especially sensitive data should also use device security, browser profile security, and good account hygiene.
+
+## Support
+
+Privacy and support contact: [sreid1118@gmail.com](mailto:sreid1118@gmail.com)

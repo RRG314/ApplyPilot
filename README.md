@@ -43,6 +43,7 @@ It keeps profile data local, scans job application pages, proposes deterministic
   - safe-field bulk approval
 - Fill service for standard inputs, textarea, select, radio, checkbox, and contenteditable
 - Greenhouse and Lever detection plus a generic adapter fallback
+- Common multilingual label matching for English, Spanish, French, German, and Portuguese
 - Stub detection for Workday, iCIMS, Taleo, Ashby, SmartRecruiters, JazzHR, Teamtailor, and Recruitee
 - Fixture-backed tests for scanning, mapping, correction override, and fill behavior
 
@@ -111,6 +112,12 @@ This creates:
 - `applypilot-extension/releases/applypilot-chrome-extension.zip`
 
 See [docs/CHROME_WEB_STORE.md](./docs/CHROME_WEB_STORE.md) for submission notes.
+
+## Legal and support
+
+- Privacy: [PRIVACY.md](./PRIVACY.md)
+- Terms: [TERMS.md](./TERMS.md)
+- Support: [sreid1118@gmail.com](mailto:sreid1118@gmail.com)
 
 ## Test fixtures
 

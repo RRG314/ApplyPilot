@@ -13,33 +13,54 @@ interface Rule {
 }
 
 const rules: Rule[] = [
-  { path: "firstName", terms: ["first name", "given name"], autocomplete: ["given-name"] },
-  { path: "middleName", terms: ["middle name"], autocomplete: ["additional-name"] },
-  { path: "lastName", terms: ["last name", "surname", "family name"], autocomplete: ["family-name"] },
-  { path: "fullName", terms: ["full name", "your name", "name"], autocomplete: ["name"] },
-  { path: "email", terms: ["email", "e-mail"], typeBoost: ["email"], autocomplete: ["email"] },
-  { path: "phone", terms: ["phone", "mobile", "cell", "telephone"], typeBoost: ["tel"], autocomplete: ["tel"] },
-  { path: "address.line1", terms: ["address line 1", "street address", "address 1"], autocomplete: ["address-line1"] },
-  { path: "address.line2", terms: ["address line 2", "apartment", "suite"], autocomplete: ["address-line2"] },
-  { path: "address.city", terms: ["city"], autocomplete: ["address-level2"] },
-  { path: "address.state", terms: ["state", "province", "region"], autocomplete: ["address-level1"] },
-  { path: "address.postalCode", terms: ["zip", "postal"], autocomplete: ["postal-code"] },
-  { path: "address.country", terms: ["country"], autocomplete: ["country", "country-name"] },
+  { path: "firstName", terms: ["first name", "given name", "nombre", "prenom", "vorname", "primeiro nome"], autocomplete: ["given-name"] },
+  { path: "middleName", terms: ["middle name", "segundo nombre", "deuxieme prenom", "zweiter vorname"], autocomplete: ["additional-name"] },
+  { path: "lastName", terms: ["last name", "surname", "family name", "apellido", "nom de famille", "nachname", "sobrenome"], autocomplete: ["family-name"] },
+  { path: "fullName", terms: ["full name", "your name", "name", "nombre completo", "nom complet", "vollstandiger name", "nome completo"], autocomplete: ["name"] },
+  { path: "email", terms: ["email", "e-mail", "correo", "courriel", "adresse e mail"], typeBoost: ["email"], autocomplete: ["email"] },
+  { path: "phone", terms: ["phone", "mobile", "cell", "telephone", "telefono", "portable", "handy"], typeBoost: ["tel"], autocomplete: ["tel"] },
+  { path: "address.line1", terms: ["address line 1", "street address", "address 1", "direccion", "adresse", "strasse"], autocomplete: ["address-line1"] },
+  { path: "address.line2", terms: ["address line 2", "apartment", "suite", "unidad", "complemento", "wohnung"], autocomplete: ["address-line2"] },
+  { path: "address.city", terms: ["city", "ciudad", "ville", "stadt", "cidade"], autocomplete: ["address-level2"] },
+  { path: "address.state", terms: ["state", "province", "region", "estado", "provincia", "bundesland"], autocomplete: ["address-level1"] },
+  { path: "address.postalCode", terms: ["zip", "postal", "codigo postal", "code postal", "postleitzahl", "cep"], autocomplete: ["postal-code"] },
+  { path: "address.country", terms: ["country", "pais", "pays", "land"], autocomplete: ["country", "country-name"] },
   { path: "links.linkedin", terms: ["linkedin"] },
   { path: "links.github", terms: ["github", "git hub"] },
-  { path: "links.portfolio", terms: ["portfolio"] },
-  { path: "links.website", terms: ["personal website", "website", "site"] },
-  { path: "preferences.desiredSalary", terms: ["salary", "compensation", "desired pay"] },
-  { path: "preferences.availabilityDate", terms: ["available start", "start date", "availability"] },
-  { path: "preferences.remotePreference", terms: ["remote preference", "remote work"] },
-  { path: "preferences.workAuthorization", terms: ["work authorization", "authorized to work"] },
-  { path: "preferences.sponsorshipRequirement", terms: ["sponsorship", "visa sponsorship"] },
-  { path: "sensitive.veteranStatus", terms: ["veteran"] },
-  { path: "sensitive.disabilityStatus", terms: ["disability"] },
-  { path: "sensitive.gender", terms: ["gender"] },
-  { path: "sensitive.raceEthnicity", terms: ["race", "ethnicity"] },
-  { path: "sensitive.pronouns", terms: ["pronouns"] },
-  { path: "skills", terms: ["skills", "technologies"] }
+  { path: "links.portfolio", terms: ["portfolio", "portafolio", "portefeuille", "portifolio"] },
+  { path: "links.website", terms: ["personal website", "website", "site", "sitio web", "site web", "webseite"] },
+  { path: "preferences.desiredSalary", terms: ["salary", "compensation", "desired pay", "salario", "pretention salariale", "gehaltsvorstellung"] },
+  { path: "preferences.availabilityDate", terms: ["available start", "start date", "availability", "fecha de inicio", "date de debut", "startdatum"] },
+  { path: "preferences.remotePreference", terms: ["remote preference", "remote work", "trabajo remoto", "teletravail", "fernarbeit"] },
+  { path: "preferences.workAuthorization", terms: ["work authorization", "authorized to work", "permiso de trabajo", "autorisation de travail", "arbeitserlaubnis"] },
+  { path: "preferences.sponsorshipRequirement", terms: ["sponsorship", "visa sponsorship", "patrocinio", "parrainage visa", "visumsponsoring"] },
+  { path: "sensitive.veteranStatus", terms: ["veteran", "veterano"] },
+  { path: "sensitive.disabilityStatus", terms: ["disability", "discapacidad", "handicap", "behinderung"] },
+  { path: "sensitive.gender", terms: ["gender", "genero", "genre", "geschlecht"] },
+  { path: "sensitive.raceEthnicity", terms: ["race", "ethnicity", "raza", "ethnicite", "ethnizitat"] },
+  { path: "sensitive.pronouns", terms: ["pronouns", "pronombres", "pronoms"] },
+  { path: "skills", terms: ["skills", "technologies", "habilidades", "competences", "fahigkeiten", "competencias"] }
+];
+
+const openEndedPrompts = [
+  "why are you interested",
+  "tell us about yourself",
+  "why do you want",
+  "describe your experience",
+  "cover letter",
+  "additional information",
+  "por que te interesa",
+  "hablanos de ti",
+  "describe tu experiencia",
+  "pourquoi ce poste",
+  "parlez nous de vous",
+  "decrivez votre experience",
+  "warum interessieren sie sich",
+  "erzahlen sie uns von sich",
+  "beschreiben sie ihre erfahrung",
+  "por que voce se interessa",
+  "fale sobre voce",
+  "descreva sua experiencia"
 ];
 
 export function mapFields(
@@ -160,14 +181,7 @@ function ambiguous(context: string) {
 }
 
 function isOpenEnded(context: string) {
-  return includesAny(context, [
-    "why are you interested",
-    "tell us about yourself",
-    "why do you want",
-    "describe your experience",
-    "cover letter",
-    "additional information"
-  ]);
+  return includesAny(context, openEndedPrompts);
 }
 
 function openEndedAnswer(profile: CandidateProfile, context: string) {
